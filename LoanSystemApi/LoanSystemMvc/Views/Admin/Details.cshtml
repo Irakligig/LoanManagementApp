@@ -1,0 +1,235 @@
+﻿@model LoanSystemMvc.ViewModels.AdminDetailsVm
+
+<h2>Application Details</h2>
+
+@if (!string.IsNullOrEmpty(Model.Info))
+{
+    <div class="alert alert-success">
+        @Model.Info
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error">
+        @Model.Error
+    </div>
+}
+
+@if (Model.Application != null)
+{
+    <div class="details-container">
+        <div class="details-section">
+            <h3>Loan Information</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">ID:</span>
+                    <span class="detail-value">@Model.Application.Id</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <span class="status-badge status-@Model.Application.Status.ToLower()">
+                        @Model.Application.Status
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Amount:</span>
+                    <span class="detail-value">@Model.Application.Amount.ToString("C")</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Term:</span>
+                    <span class="detail-value">@Model.Application.TermInMonths months</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">@Model.Application.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <h3>Client Information</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Name:</span>
+                    <span class="detail-value">@Model.Application.FirstName @Model.Application.LastName</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Personal Number:</span>
+                    <span class="detail-value">@Model.Application.PersonalNumber</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Monthly Income:</span>
+                    <span class="detail-value">@Model.Application.MonthlyIncome.ToString("C")</span>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Application.Status == "Pending")
+        {
+            <div class="approve-section">
+                <form method="post" action="/Admin/Approve/@Model.Application.Id">
+                    <button type="submit" class="btn btn-success">
+                        ✓ Approve Loan & Generate Schedule
+                    </button>
+                    <p class="form-help">This will create a monthly repayment schedule.</p>
+                </form>
+            </div>
+        }
+    </div>
+
+    <div class="schedule-section">
+        <h3>Repayment Schedule</h3>
+
+        @if (Model.Schedule.Any())
+        {
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Due Date</th>
+                            <th>Amount to Pay</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Schedule.Count; i++)
+                        {
+                            var row = Model.Schedule[i];
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td>@row.DueDate.ToString("yyyy-MM-dd")</td>
+                                <td>@row.AmountToPay.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    @if (Model.Schedule.Count > 0)
+                    {
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align: right; font-weight: bold;">Total:</td>
+                                <td style="font-weight: bold;">@Model.Schedule.Sum(s => s.AmountToPay).ToString("C")</td>
+                            </tr>
+                        </tfoot>
+                    }
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="no-data">
+                No repayment schedule available.
+                @if (Model.Application.Status == "Pending")
+                {
+                    <span>Approve the loan to generate schedule.</span>
+                }
+                else if (Model.Application.Status == "Rejected")
+                {
+                    <span>This loan was rejected and cannot have a repayment schedule.</span>
+                }
+            </div>
+        }
+    </div>
+}
+
+<div class="navigation">
+    <a href="/Admin" class="btn btn-secondary">← Back to List</a>
+    <a href="/Apply" class="btn btn-primary">New Application</a>
+</div>
+
+<style>
+    .details-container {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .details-section {
+        margin-bottom: 25px;
+    }
+
+        .details-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .details-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #495057;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .detail-value {
+        font-size: 16px;
+        color: #212529;
+    }
+
+    .approve-section {
+        background-color: #f8f9fa;
+        border-left: 4px solid #28a745;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 4px;
+    }
+
+    .form-help {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .schedule-section {
+        margin: 30px 0;
+    }
+
+        .schedule-section h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+    .navigation {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .data-table tfoot {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+</style>

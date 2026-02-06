@@ -1,0 +1,126 @@
+﻿@model List<LoanSystemMvc.ViewModels.ApplicationListItemVm>
+
+<h2>Loan Applications</h2>
+
+@if (Model.Count == 0)
+{
+    <div class="no-data">No loan applications found.</div>
+}
+else
+{
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>Amount</th>
+                    <th>Term</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td>@app.Id</td>
+                        <td>@app.FirstName @app.LastName</td>
+                        <td>@app.Amount.ToString("C")</td>
+                        <td>@app.TermInMonths months</td>
+                        <td>
+                            <span class="status-badge status-@app.Status.ToLower()">
+                                @app.Status
+                            </span>
+                        </td>
+                        <td>@app.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <a href="/Admin/Details/@app.Id" class="action-link">View Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="actions">
+    <a href="/Apply" class="btn btn-primary">New Application</a>
+</div>
+
+<style>
+    .table-container {
+        overflow-x: auto;
+        margin: 20px 0;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-approved {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-rejected {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .action-link {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+        font-style: italic;
+        border: 1px dashed #dee2e6;
+        border-radius: 5px;
+        margin: 20px 0;
+    }
+
+    .actions {
+        margin-top: 20px;
+    }
+</style>
